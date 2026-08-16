@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+.ruff_cache/
+.idea/
+.zed/
+.claude/settings.local.json
