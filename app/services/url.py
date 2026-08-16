@@ -6,18 +6,13 @@ from app import schemas
 from app.repository import url as url_repository
 
 
-def is_short_code_exists(alias: str) -> bool:
-    return url_repository.exists(alias)
-
-
 def resolve(short_code: str) -> dict | None:
     data = url_repository.get(short_code)
     if data == {}:
         return None
 
-    data["visits"] = str(int(data["visits"]) + 1)
-    url_repository.save(short_code=data["shortcode"], data=data)
-    
+    data["visits"] = str(url_repository.increment_visits(short_code))
+
     return data
 
 
@@ -31,7 +26,7 @@ def _create_short_code(length: int = 6) -> str:
     return result
 
 
-def shorten(original_url: str, custom_alias: str | None) -> schemas.ShortCodeData:
+def shorten(original_url: str, custom_alias: str | None) -> schemas.ShortCodeData | None:
     if not custom_alias:
         custom_alias = _create_short_code()
 
@@ -42,7 +37,8 @@ def shorten(original_url: str, custom_alias: str | None) -> schemas.ShortCodeDat
         created_at=datetime.now(),
     )
 
-    url_repository.save(custom_alias, data.model_dump())
+    if not url_repository.save(custom_alias, data.model_dump()):
+        return None
 
     return data
 

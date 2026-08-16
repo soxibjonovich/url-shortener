@@ -21,16 +21,14 @@ def get_original_url_by_short_code(short_code: str):
 def create_short_code(
     data: schemas.URLShortenRequest,
 ):
-    if data.custom_alias and url_service.is_short_code_exists(data.custom_alias):
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT, detail="Alias already taken"
+    if result := url_service.shorten(data.url.encoded_string(), data.custom_alias):
+        return schemas.URLResponse(
+            short_code=result.shortcode,
+            short_url=f"/api/{result.shortcode}",
+            original_url=result.original_url,
         )
-
-    result = url_service.shorten(data.url.encoded_string(), data.custom_alias)
-    return schemas.URLResponse(
-        short_code=result.shortcode,
-        short_url=f"/api/{result.shortcode}",
-        original_url=result.original_url,
+    raise HTTPException(
+        status_code=status.HTTP_409_CONFLICT, detail="Alias already taken"
     )
 
 
@@ -38,12 +36,10 @@ def create_short_code(
 def get_stats(short_code: str):
     data = url_service.get_stats(short_code)
     if data == {}:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Short code not found"
-        )
-    return schemas.URLStatsResponse(
-        short_code=data["shortcode"],
-        original_url=data["original_url"],
-        visits=data["visits"],
-        created_at=data["created_at"],
-    )
+        raise HTTPException(status_code=404, detail="Short code not found")
+    return {
+        "short_code": data["shortcode"],
+        "original_url": data["original_url"],
+        "visits": data["visits"],
+        "created_at": data["created_at"],
+    }
