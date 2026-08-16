@@ -14,9 +14,5 @@ def get(short_code: str) -> dict:
     return r.hgetall(short_code)
 
 
-def exists(short_code: str) -> bool:
-    return bool(r.exists(short_code))
-
-
 def delete(short_code: str) -> bool:
     return r.delete(short_code) != 0
