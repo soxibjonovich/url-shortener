@@ -9,9 +9,11 @@ router = APIRouter()
 
 @router.get("/{short_code}")
 async def get_original_url_by_short_code(short_code: str):
-    if not url_service.is_short_code_exists(short_code):
-        raise HTTPException(detail="Not Found", status_code=404)
     url = url_service.resolve(short_code)
+    if url is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Short code not found"
+        )
     return RedirectResponse(url=url["original_url"])
 
 
@@ -19,19 +21,24 @@ async def get_original_url_by_short_code(short_code: str):
 async def create_short_code(
     data: schemas.URLShortenRequest,
 ):
-    if data.custom_alias:
-        if url_service.is_short_code_exists(data.custom_alias):
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT, detail="Alias already used"
-            )
+    if data.custom_alias and url_service.is_short_code_exists(data.custom_alias):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail="Alias already taken"
+        )
 
     result = url_service.shorten(data.url.encoded_string(), data.custom_alias)
-    return result
+    return schemas.URLResponse(
+        short_code=result.shortcode,
+        short_url=f"/api/{result.shortcode}",
+        original_url=result.original_url,
+    )
 
 
 @router.get("/stats/{short_code}")
 async def get_stats(short_code: str):
-    if not url_service.is_short_code_exists(short_code):
-        raise HTTPException(detail="Not Found", status_code=404)
-    url = url_service.get_url(short_code)
-    return url
+    data = url_service.get_stats(short_code)
+    if data is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Short code not found"
+        )
+    return data

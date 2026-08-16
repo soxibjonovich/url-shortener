@@ -13,5 +13,5 @@ def exists(short_code: str) -> bool:
     return short_code in FAKE_DB
 
 
-def delete(short_code: str):
-    FAKE_DB.pop(short_code)
+def delete(short_code: str) -> bool:
+    return FAKE_DB.pop(short_code, None) is not None

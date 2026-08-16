@@ -10,12 +10,11 @@ def is_short_code_exists(alias: str) -> bool:
     return url_repository.exists(alias)
 
 
-def get_url(shortcode: str) -> dict | None:
-    return url_repository.get(shortcode)
-
-
-def resolve(short_code: str) -> dict:
+def resolve(short_code: str) -> dict | None:
     data = url_repository.get(short_code)
+    if data is None:
+        return None
+
     data["visits"] += 1
     url_repository.save(short_code, data)
 
@@ -32,7 +31,7 @@ def _create_short_code(length: int = 6) -> str:
     return result
 
 
-def shorten(original_url: str, custom_alias: str | None):
+def shorten(original_url: str, custom_alias: str | None) -> schemas.ShortCodeData:
     if not custom_alias:
         custom_alias = _create_short_code()
 
@@ -48,7 +47,5 @@ def shorten(original_url: str, custom_alias: str | None):
     return data
 
 
-def get_stats(short_code: str) -> dict:
-    data = url_repository.get(short_code)
-
-    return {}
+def get_stats(short_code: str) -> dict | None:
+    return url_repository.get(short_code)
