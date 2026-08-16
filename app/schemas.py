@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, HttpUrl, Field
+from pydantic import BaseModel, Field, HttpUrl
 
 
 class URLShortenRequest(BaseModel):
@@ -18,4 +18,11 @@ class ShortCodeData(BaseModel):
     shortcode: str
     original_url: str
     visits: int = 0
+    created_at: datetime
+
+
+class URLStatsResponse(BaseModel):
+    short_code: str
+    original_url: str
+    visits: int
     created_at: datetime

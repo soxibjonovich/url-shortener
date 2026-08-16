@@ -2,8 +2,8 @@ import random
 import string
 from datetime import datetime
 
-from app.repository import url as url_repository
 from app import schemas
+from app.repository import url as url_repository
 
 
 def is_short_code_exists(alias: str) -> bool:
@@ -12,12 +12,12 @@ def is_short_code_exists(alias: str) -> bool:
 
 def resolve(short_code: str) -> dict | None:
     data = url_repository.get(short_code)
-    if data is None:
+    if data == {}:
         return None
 
-    data["visits"] += 1
-    url_repository.save(short_code, data)
-
+    data["visits"] = str(int(data["visits"]) + 1)
+    url_repository.save(short_code=data["shortcode"], data=data)
+    
     return data
 
 
@@ -47,5 +47,5 @@ def shorten(original_url: str, custom_alias: str | None) -> schemas.ShortCodeDat
     return data
 
 
-def get_stats(short_code: str) -> dict | None:
+def get_stats(short_code: str) -> dict:
     return url_repository.get(short_code)

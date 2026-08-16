@@ -4,4 +4,4 @@ __pycache__/
 .ruff_cache/
 .idea/
 .zed/
-.claude/settings.local.json
+.claude/

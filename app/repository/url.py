@@ -1,17 +1,19 @@
-FAKE_DB: dict[str, dict] = {}
+from typing import Any
+
+from app.redis_client import redis_client as r
 
 
-def save(short_code: str, data: dict) -> None:
-    FAKE_DB[short_code] = data
+def save(short_code: str, data: dict[str, Any]) -> None:
+    _ = r.hset(short_code, mapping={key: str(value) for key, value in data.items()})
 
 
-def get(short_code: str) -> dict | None:
-    return FAKE_DB.get(short_code)
+def get(short_code: str) -> dict:
+    return r.hgetall(short_code)
 
 
 def exists(short_code: str) -> bool:
-    return short_code in FAKE_DB
+    return bool(r.exists(short_code))
 
 
 def delete(short_code: str) -> bool:
-    return FAKE_DB.pop(short_code, None) is not None
+    return r.delete(short_code) != 0
